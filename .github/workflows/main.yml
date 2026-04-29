@@ -13,22 +13,17 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: gradle
 
-      # TENTO KROK SMAŽE VŠECHNY local.properties, KDEKOLIV JSOU
       - name: Remove local.properties
         run: find . -name "local.properties" -delete
 
       - name: Make gradlew executable
         run: find . -name gradlew -exec chmod +x {} +
 
-      - name: Build with Gradle
+      - name: Build with Gradle Wrapper
         run: |
+          # Najdeme gradlew a spustíme ho přímo
           GRADLEW_PATH=$(find . -name gradlew | head -n 1)
           cd $(dirname $GRADLEW_PATH)
-          ./gradlew assembleDebug --stacktrace
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: MojeUcetnictviAPK
-          path: "**/build/outputs/apk/debug/*.apk"
+          ./gradlew assembleDebug --no-daemon
